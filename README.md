@@ -45,34 +45,6 @@ yueshijie-yueduqi/
 └── docs/      开发说明
 ```
 
-修改前端源码后，先运行 `python scripts/build_single.py` 重新生成单文件发行版，再运行 `scripts/build_apk.sh` 打包 APK；`scripts/verify_apk.py` 可校验源码、单文件版与 APK 内容一致。
-
-## 从源码构建（Windows + Git Bash）
-
-需要 JDK 8+、Android SDK（build-tools 35.0.0 与 platforms/android-35）、Python 3。
-
-```bash
-export ANDROID_HOME=/c/Users/<你>/AppData/Local/Android/Sdk   # 或 ANDROID_SDK_ROOT
-export KS_PASS=<你的签名密码>
-bash scripts/build_apk.sh
-```
-
-首次构建会自动生成 `build/release.jks` 签名密钥（已加入 `.gitignore`，**不要提交到仓库**）。注意：更换密钥后新 APK 无法覆盖安装旧版，需先卸载旧版或沿用原密钥。
-
-## 上传到 GitHub
-
-```bash
-cd yueshijie-yueduqi
-git init
-git add .
-git commit -m "阅视界 · 电视小说阅读器"
-git branch -M main
-git remote add origin https://github.com/qazxsw143/yueshijie-yueduqi.git
-git push -u origin main
-```
-
-也可以在 GitHub 网页新建同名仓库后，把本目录内文件拖进上传框。建议在 Release 里附上 `app/` 下的 APK，方便他人下载。
-
 ## 许可
 
 见 [LICENSE](LICENSE)：免费使用、复制、修改与分发，禁止收费售卖或植入广告 / 付费墙，并需保留本免费声明与仓库地址。
