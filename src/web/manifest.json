@@ -1,0 +1,20 @@
+{
+  "name": "阅视界 · 电视小说阅读器",
+  "short_name": "阅视界",
+  "description": "为电视大屏与遥控器设计的小说阅读器，支持 TXT / EPUB 导入与精细化排版",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#141218",
+  "theme_color": "#141218",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

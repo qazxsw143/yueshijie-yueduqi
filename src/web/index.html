@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-ui-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <title>阅视界 · 电视小说阅读器</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Material Symbols 风格图标精灵 -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-arrow_back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+    <symbol id="i-arrow_forward" viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zM3 13h18v-2H3v2zM3 6v2h18V6H3z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
+    <symbol id="i-chevron_left" viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></symbol>
+    <symbol id="i-chevron_right" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></symbol>
+    <symbol id="i-bookmark_border" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></symbol>
+    <symbol id="i-delete" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+    <symbol id="i-auto_stories" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></symbol>
+    <symbol id="i-text_fields" viewBox="0 0 24 24"><path d="M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></symbol>
+    <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></symbol>
+    <symbol id="i-brightness" viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 0 0 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/></symbol>
+    <symbol id="i-folder_open" viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></symbol>
+    <symbol id="i-tv" viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></symbol>
+    <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></symbol>
+    <symbol id="i-line_spacing" viewBox="0 0 24 24"><path d="M3 5h18v2H3V5zm0 5h18v2H3v-2zm0 5h12v2H3v-2zm14.5 2.5l2.5-2.5 2.5 2.5-1.06 1.06L20 17.62l-1.44 1.44-1.06-1.06zM20 6.5l-2.5 2.5 2.5 2.5 1.06-1.06L20 9.38l1.44-1.44L20 6.5z"/></symbol>
+    <symbol id="i-style" viewBox="0 0 24 24"><path d="M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z"/></symbol>
+    <symbol id="i-view_week" viewBox="0 0 24 24"><path d="M21 5H3c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zM9 17H5V7h4v10zm6 0h-4V7h4v10zm4 0h-2V7h2v10z"/></symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M4 3h16c1.1 0 2 .9 2 2v14c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2zm2 4v2h12V7H6zm0 4v2h12v-2H6zm0 4v2h8v-2H6z"/></symbol>
+  </svg>
+
+  <div id="app">
+    <!-- ============ 书架页 ============ -->
+    <section id="shelf-view" class="view active" aria-label="书架">
+      <header class="app-bar">
+        <div class="app-bar-brand">
+          <div class="brand-mark" aria-hidden="true">阅</div>
+          <div class="brand-text">
+            <span class="brand-title">阅视界</span>
+            <span class="brand-sub">TV NOVEL READER</span>
+          </div>
+        </div>
+        <div class="app-bar-actions">
+          <button class="icon-btn" id="btn-ui-theme" data-tip="切换界面明暗" tabindex="0">
+            <svg class="icon"><use href="#i-brightness"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-help" data-tip="遥控器操作说明" tabindex="0">
+            <svg class="icon"><use href="#i-help"/></svg>
+          </button>
+          <button class="btn btn-primary" id="btn-import" tabindex="0">
+            <svg class="icon"><use href="#i-add"/></svg><span>导入书籍</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 免费声明 / 下载地址 / 问题反馈 -->
+      <div class="free-notice" id="free-notice">
+        <span class="free-badge">免费软件</span>
+        <span>完全免费开源 · 无广告 / 无内购 / 无会员，请勿付费购买</span>
+        <span class="free-entry">下载与源码：<a class="free-link" href="https://github.com/qazxsw143/yueshijie-yueduqi" target="_blank" rel="noopener">github.com/qazxsw143/yueshijie-yueduqi</a></span>
+        <span class="free-hint">使用中遇到问题或有建议，欢迎到仓库 <a class="free-link" href="https://github.com/qazxsw143/yueshijie-yueduqi/issues" target="_blank" rel="noopener">Issues</a> 里提出</span>
+      </div>
+
+      <main class="shelf-main">
+        <div class="continue-card" id="continue-card" hidden>
+          <div class="continue-cover" id="continue-cover"></div>
+          <div class="continue-body">
+            <div class="eyebrow"><svg class="icon icon-sm"><use href="#i-auto_stories"/></svg> 继续阅读</div>
+            <h2 id="continue-title">—</h2>
+            <p id="continue-sub">—</p>
+            <div class="progress-track"><div class="progress-fill" id="continue-progress"></div></div>
+          </div>
+          <button class="btn btn-tonal continue-btn" id="btn-continue" tabindex="0">
+            <span>继续阅读</span><svg class="icon"><use href="#i-arrow_forward"/></svg>
+          </button>
+        </div>
+
+        <div class="section-head">
+          <div class="section-title-wrap">
+            <h1 class="section-title">我的书架</h1>
+            <span class="count-chip" id="book-count">0 本</span>
+          </div>
+          <div class="section-actions">
+            <button class="btn btn-text" id="btn-sort" tabindex="0">
+              <svg class="icon"><use href="#i-sort"/></svg><span id="sort-label">最近阅读</span>
+            </button>
+            <button class="btn btn-outline" id="btn-import-2" tabindex="0">
+              <svg class="icon"><use href="#i-folder_open"/></svg><span>导入 TXT / EPUB</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="book-grid" class="book-grid"></div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-illustration">
+            <svg viewBox="0 0 160 120" width="160" height="120" aria-hidden="true">
+              <rect x="28" y="18" width="104" height="76" rx="10" fill="currentColor" opacity=".12"/>
+              <rect x="40" y="28" width="80" height="56" rx="6" fill="currentColor" opacity=".2"/>
+              <path d="M54 42h52M54 54h44M54 66h34" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+              <circle cx="124" cy="88" r="18" fill="var(--md-primary)"/>
+              <path d="M124 80v16M116 88h16" stroke="var(--md-on-primary)" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h2>书架还是空的</h2>
+          <p>点击「导入书籍」或把 TXT / EPUB 文件拖到窗口中，即可在大屏上开始阅读</p>
+          <button class="btn btn-primary" id="btn-import-3" tabindex="0">
+            <svg class="icon"><use href="#i-add"/></svg><span>选择本地文件</span>
+          </button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ============ 阅读页 ============ -->
+    <section id="reader-view" class="view" aria-label="阅读器">
+      <div class="reader-stage" id="reader-stage">
+        <header class="reader-topbar" id="reader-topbar">
+          <button class="icon-btn" id="btn-back-shelf" data-tip="返回书架" tabindex="0">
+            <svg class="icon"><use href="#i-arrow_back"/></svg>
+          </button>
+          <div class="reader-heading">
+            <div class="reader-book-title" id="reader-book-title">书名</div>
+            <div class="reader-chapter-title" id="reader-chapter-title">章节</div>
+          </div>
+          <div class="reader-top-actions">
+            <button class="btn btn-pill" id="btn-open-toc" tabindex="0">
+              <svg class="icon"><use href="#i-menu"/></svg><span>目录</span>
+            </button>
+            <button class="icon-btn" id="btn-toggle-bookmark" data-tip="添加书签 (B)" tabindex="0">
+              <svg class="icon"><use href="#i-bookmark_border"/></svg>
+            </button>
+            <button class="icon-btn" id="btn-open-settings" data-tip="阅读设置 (S)" tabindex="0">
+              <svg class="icon"><use href="#i-tune"/></svg>
+            </button>
+            <button class="icon-btn" id="btn-ui-theme-2" data-tip="切换界面明暗" tabindex="0">
+              <svg class="icon"><use href="#i-brightness"/></svg>
+            </button>
+            <button class="icon-btn" id="btn-fullscreen" data-tip="全屏 (F)" tabindex="0">
+              <svg class="icon"><use href="#i-fullscreen"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="reader-viewport" id="reader-viewport">
+          <div class="reader-track" id="reader-track"></div>
+          <div class="reader-measure" id="reader-measure" aria-hidden="true"></div>
+          <button class="page-hotzone page-hotzone-prev" id="zone-prev" aria-label="上一页" tabindex="-1"></button>
+          <button class="page-hotzone page-hotzone-next" id="zone-next" aria-label="下一页" tabindex="-1"></button>
+        </div>
+
+        <footer class="reader-bottombar" id="reader-bottombar">
+          <button class="icon-btn" id="btn-prev-page" data-tip="上一页 (←)" tabindex="0">
+            <svg class="icon"><use href="#i-chevron_left"/></svg>
+          </button>
+          <div class="reader-progress-wrap">
+            <div class="reader-progress-meta">
+              <span id="progress-chapter">第 1 章</span>
+              <span id="progress-percent">0%</span>
+            </div>
+            <input type="range" id="progress-slider" min="0" max="1000" value="0" aria-label="全书进度">
+          </div>
+          <span class="page-indicator" id="page-indicator">1 / 1</span>
+          <button class="btn btn-pill resume-btn" id="btn-resume-reading" data-tip="继续阅读" tabindex="0" aria-label="继续阅读">
+            <svg class="icon"><use href="#i-arrow_forward"/></svg><span>继续阅读</span>
+          </button>
+          <button class="icon-btn" id="btn-next-page" data-tip="下一页 (→)" tabindex="0">
+            <svg class="icon"><use href="#i-chevron_right"/></svg>
+          </button>
+        </footer>
+
+        <div class="reader-hint" id="reader-hint">方向键翻页 · OK 唤出菜单选择按钮</div>
+      </div>
+      <div class="brightness-overlay" id="brightness-overlay"></div>
+    </section>
+
+    <!-- ============ 目录抽屉 ============ -->
+    <div class="scrim" id="scrim" hidden></div>
+    <aside class="drawer" id="toc-drawer" aria-label="目录与书签" aria-hidden="true">
+      <div class="drawer-head">
+        <div class="drawer-title-row">
+          <h2 class="drawer-title">目录与书签</h2>
+          <button class="icon-btn" id="btn-close-toc" data-tip="关闭 (Back)" tabindex="0">
+            <svg class="icon"><use href="#i-close"/></svg>
+          </button>
+        </div>
+        <div class="segmented" role="tablist">
+          <button class="segment active" data-toc-tab="chapters" tabindex="0">章节目录</button>
+          <button class="segment" data-toc-tab="bookmarks" tabindex="0">书签</button>
+        </div>
+        <div class="search-field">
+          <svg class="icon icon-sm"><use href="#i-search"/></svg>
+          <input type="text" id="toc-search" placeholder="搜索章节标题…" autocomplete="off" tabindex="0">
+          <button class="icon-btn icon-btn-sm" id="btn-clear-search" tabindex="0" hidden>
+            <svg class="icon icon-sm"><use href="#i-close"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="drawer-body" id="toc-list"></div>
+      <div class="drawer-foot">
+        <span class="drawer-foot-label">快速跳转</span>
+        <div class="jump-chips" id="jump-chips">
+          <button class="chip" data-jump="0" tabindex="0">开头</button>
+          <button class="chip" data-jump="0.25" tabindex="0">25%</button>
+          <button class="chip" data-jump="0.5" tabindex="0">50%</button>
+          <button class="chip" data-jump="0.75" tabindex="0">75%</button>
+          <button class="chip" data-jump="1" tabindex="0">结尾</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ 阅读设置弹窗 ============ -->
+    <div class="dialog-wrap" id="settings-dialog" aria-hidden="true" hidden>
+      <div class="dialog-scrim" id="settings-scrim"></div>
+      <div class="dialog" role="dialog" aria-modal="true" aria-label="阅读设置">
+        <header class="dialog-head">
+          <div class="dialog-title-group">
+            <svg class="icon"><use href="#i-tune"/></svg>
+            <h2>阅读设置</h2>
+          </div>
+          <div class="dialog-head-actions">
+            <button class="btn btn-text" id="btn-reset-settings" tabindex="0">
+              <svg class="icon icon-sm"><use href="#i-reset"/></svg><span>恢复默认</span>
+            </button>
+            <button class="icon-btn" id="btn-close-settings" data-tip="关闭 (Back)" tabindex="0">
+              <svg class="icon"><use href="#i-close"/></svg>
+            </button>
+          </div>
+        </header>
+        <div class="slider-tip" id="slider-tip" hidden>
+          <svg class="icon icon-sm"><use href="#i-tune"/></svg>
+          <span>滑块调节中</span><kbd>←</kbd><kbd>→</kbd><span>调整数值</span><kbd>OK</kbd><span>完成</span>
+        </div>
+        <div class="dialog-body">
+          <nav class="settings-nav" id="settings-nav">
+            <button class="settings-tab active" data-stab="type" tabindex="0"><svg class="icon"><use href="#i-text_fields"/></svg><span>字体与字号</span></button>
+            <button class="settings-tab" data-stab="layout" tabindex="0"><svg class="icon"><use href="#i-line_spacing"/></svg><span>行距与版式</span></button>
+            <button class="settings-tab" data-stab="color" tabindex="0"><svg class="icon"><use href="#i-palette"/></svg><span>背景与色彩</span></button>
+            <button class="settings-tab" data-stab="mode" tabindex="0"><svg class="icon"><use href="#i-view_week"/></svg><span>翻页与显示</span></button>
+          </nav>
+          <div class="settings-panels">
+            <!-- 字体 -->
+            <div class="settings-panel active" data-spanel="type">
+              <div class="setting-row">
+                <div class="setting-label"><span>字体大小</span><output id="out-fontSize">26 px</output></div>
+                <div class="slider-row">
+                  <button class="step-btn" data-step="fontSize:-1" tabindex="0">A-</button>
+                  <input type="range" id="set-fontSize" min="16" max="52" step="1" value="26">
+                  <button class="step-btn" data-step="fontSize:1" tabindex="0">A+</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-label"><span>字体粗细</span><output id="out-fontWeight">常规</output></div>
+                <div class="chip-group" id="group-fontWeight">
+                  <button class="chip" data-set="fontWeight:300" tabindex="0">细体</button>
+                  <button class="chip" data-set="fontWeight:400" tabindex="0">常规</button>
+                  <button class="chip" data-set="fontWeight:500" tabindex="0">中等</button>
+                  <button class="chip" data-set="fontWeight:700" tabindex="0">加粗</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-label"><span>阅读字体</span><output id="out-fontFamily">系统无衬线</output></div>
+                <div class="chip-group" id="group-fontFamily">
+                  <button class="chip" data-set="fontFamily:sans" tabindex="0">系统无衬线</button>
+                  <button class="chip" data-set="fontFamily:serif" tabindex="0">宋体 / 衬线</button>
+                  <button class="chip" data-set="fontFamily:kai" tabindex="0">楷体</button>
+                  <button class="chip" data-set="fontFamily:hei" tabindex="0">黑体</button>
+                </div>
+              </div>
+            </div>
+            <!-- 版式 -->
+            <div class="settings-panel" data-spanel="layout">
+              <div class="setting-row">
+                <div class="setting-label"><span>行间距</span><output id="out-lineHeight">1.80</output></div>
+                <input type="range" id="set-lineHeight" min="1.2" max="2.8" step="0.05" value="1.8">
+              </div>
+              <div class="setting-row">
+                <div class="setting-label"><span>字间距</span><output id="out-letterSpacing">0 px</output></div>
+                <input type="range" id="set-letterSpacing" min="0" max="6" step="0.5" value="0">
+              </div>
+              <div class="setting-row">
+                <div class="setting-label"><span>段落间距</span><output id="out-paraSpacing">0.65 em</output></div>
+                <input type="range" id="set-paraSpacing" min="0" max="2" step="0.05" value="0.65">
+              </div>
+              <div class="setting-row">
+                <div class="setting-label"><span>首行缩进</span><output id="out-indent">2 字符</output></div>
+                <div class="chip-group" id="group-indent">
+                  <button class="chip" data-set="indent:0" tabindex="0">关闭</button>
+                  <button class="chip" data-set="indent:1" tabindex="0">1 字符</button>
+                  <button class="chip" data-set="indent:2" tabindex="0">2 字符</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-label"><span>页边距（左右）</span><output id="out-marginX">72 px</output></div>
+                <input type="range" id="set-marginX" min="24" max="220" step="4" value="72">
+              </div>
+              <div class="setting-row">
+                <div class="setting-label"><span>页边距（上下）</span><output id="out-marginY">28 px</output></div>
+                <input type="range" id="set-marginY" min="12" max="120" step="4" value="28">
+              </div>
+              <div class="setting-row">
+                <div class="setting-label"><span>版心宽度</span><output id="out-contentWidth">自适应</output></div>
+                <input type="range" id="set-contentWidth" min="600" max="2000" step="20" value="1600">
+                <div class="setting-hint">小于电视屏宽时自动居中，留白不会露出下一页</div>
+              </div>
+            </div>
+            <!-- 色彩 -->
+            <div class="settings-panel" data-spanel="color">
+              <div class="setting-row">
+                <div class="setting-label"><span>背景主题</span><output id="out-bgPreset">深夜墨黑</output></div>
+                <div class="theme-swatches" id="bg-swatches"></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-label"><span>自定义背景色</span><output id="out-bgColor">#121316</output></div>
+                <div class="color-input-row">
+                  <input type="color" id="set-bgColor" value="#121316">
+                  <button class="chip" data-set="bgColor:#FAF9F6" tabindex="0">纯白</button>
+                  <button class="chip" data-set="bgColor:#F4ECD8" tabindex="0">米黄</button>
+                  <button class="chip" data-set="bgColor:#DCE8D5" tabindex="0">护眼绿</button>
+                  <button class="chip" data-set="bgColor:#1C2633" tabindex="0">夜蓝</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-label"><span>字体颜色</span><output id="out-textColor">#DDE1E6</output></div>
+                <div class="color-input-row">
+                  <input type="color" id="set-textColor" value="#DDE1E6">
+                  <button class="chip" data-set="textColor:#1F1F1F" tabindex="0">墨黑</button>
+                  <button class="chip" data-set="textColor:#4A3B28" tabindex="0">棕褐</button>
+                  <button class="chip" data-set="textColor:#DDE1E6" tabindex="0">浅灰白</button>
+                  <button class="chip" data-set="textColor:#E8D9A8" tabindex="0">暖米色</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-label"><span>背景图片（JPG / PNG）</span><output id="out-bgImage">未设置</output></div>
+                <div class="bg-image-row">
+                  <div class="bg-image-preview" id="bg-image-preview"><span>无图片</span></div>
+                  <div class="bg-image-actions">
+                    <button class="btn btn-outline" id="btn-upload-bg" tabindex="0">
+                      <svg class="icon"><use href="#i-folder_open"/></svg><span>选择本地图片</span>
+                    </button>
+                    <button class="btn btn-text" id="btn-clear-bg" tabindex="0" hidden>移除背景图</button>
+                  </div>
+                </div>
+                <div class="setting-hint">支持 JPG / PNG，自动压缩后保存在本机，作为阅读页背景</div>
+              </div>
+              <div class="setting-row" id="bg-image-options" hidden>
+                <div class="setting-label"><span>图片填充方式</span><output id="out-bgFit">铺满裁切</output></div>
+                <div class="chip-group" id="group-bgFit">
+                  <button class="chip" data-set="bgFit:cover" tabindex="0">铺满裁切</button>
+                  <button class="chip" data-set="bgFit:contain" tabindex="0">完整适应</button>
+                  <button class="chip" data-set="bgFit:repeat" tabindex="0">平铺重复</button>
+                </div>
+              </div>
+              <div class="setting-row" id="bg-overlay-row" hidden>
+                <div class="setting-label"><span>背景遮罩深度</span><output id="out-bgOverlay">45%</output></div>
+                <input type="range" id="set-bgOverlay" min="0" max="85" step="1" value="45">
+                <div class="setting-hint">在图片上叠加半透明底色，数值越高文字越清晰易读</div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-label"><span>屏幕亮度</span><output id="out-brightness">100%</output></div>
+                <input type="range" id="set-brightness" min="30" max="100" step="1" value="100">
+                <div class="setting-hint">通过柔光遮罩降低夜间观看亮度</div>
+              </div>
+            </div>
+            <!-- 模式 -->
+            <div class="settings-panel" data-spanel="mode">
+              <div class="setting-row">
+                <div class="setting-label"><span>阅读模式</span><output id="out-pageMode">翻页模式</output></div>
+                <div class="chip-group" id="group-pageMode">
+                  <button class="chip" data-set="pageMode:paged" tabindex="0"><svg class="icon icon-sm"><use href="#i-view_week"/></svg> 翻页模式</button>
+                  <button class="chip" data-set="pageMode:scroll" tabindex="0"><svg class="icon icon-sm"><use href="#i-scroll"/></svg> 上下滚动</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-label"><span>按键映射</span><output id="out-keyMap">左右键翻页</output></div>
+                <div class="chip-group" id="group-keyMap">
+                  <button class="chip" data-set="keyMap:horizontal" tabindex="0">左右键翻页</button>
+                  <button class="chip" data-set="keyMap:vertical" tabindex="0">上下键翻页</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-label"><span>自动隐藏工具栏</span><output id="out-autoHide">开启</output></div>
+                <div class="chip-group" id="group-autoHide">
+                  <button class="chip" data-set="autoHide:true" tabindex="0">开启</button>
+                  <button class="chip" data-set="autoHide:false" tabindex="0">关闭</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-label"><span>翻页动效</span><output id="out-animation">开启</output></div>
+                <div class="chip-group" id="group-animation">
+                  <button class="chip" data-set="animation:true" tabindex="0">开启</button>
+                  <button class="chip" data-set="animation:false" tabindex="0">关闭</button>
+                </div>
+              </div>
+              <div class="setting-row help-box">
+                <div class="setting-label"><span>电视遥控器快捷键</span></div>
+                <ul class="shortcut-list">
+                  <li><kbd>方向键</kbd> 书架 / 弹窗 / 工具栏中移动选择，选中项放大</li>
+                  <li><kbd>OK</kbd> 打开选中项；阅读时唤出工具栏并进入选择（翻页不会唤出）</li>
+                  <li><kbd>方向键</kbd> 工具栏唤出后移动选按钮，<kbd>OK</kbd> 执行</li>
+                  <li><kbd>OK</kbd> 选中设置滑块进入调节，<kbd>← →</kbd> 改数值，<kbd>OK</kbd> 完成</li>
+                  <li><kbd>继续阅读</kbd> 选底栏此按钮按 <kbd>OK</kbd> 返回翻页</li>
+                  <li><kbd>返回书架</kbd> 选顶栏左上角按钮按 <kbd>OK</kbd> 返回</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 帮助弹窗 ============ -->
+    <div class="dialog-wrap" id="help-dialog" aria-hidden="true" hidden>
+      <div class="dialog-scrim" id="help-scrim"></div>
+      <div class="dialog dialog-small" role="dialog" aria-modal="true" aria-label="遥控器操作说明">
+        <header class="dialog-head">
+          <div class="dialog-title-group"><svg class="icon"><use href="#i-tv"/></svg><h2>电视遥控器指南</h2></div>
+          <button class="icon-btn" id="btn-close-help" tabindex="0"><svg class="icon"><use href="#i-close"/></svg></button>
+        </header>
+        <div class="dialog-body help-dialog-body">
+          <p>本应用为 10 英尺大屏与遥控器设计，也支持鼠标、触屏和键盘操作。</p>
+          <div class="help-grid">
+            <div class="help-item"><span class="help-key">方向键</span><span>移动选择，选中项会放大高亮；阅读正文时用于翻页</span></div>
+            <div class="help-item"><span class="help-key">OK</span><span>打开选中的书籍、按钮或设置；阅读时唤出工具栏</span></div>
+            <div class="help-item"><span class="help-key">工具栏</span><span>按 OK 唤出后，方向键选「目录 / 书签 / 设置」等，OK 打开</span></div>
+            <div class="help-item"><span class="help-key">继续阅读</span><span>在底栏选中「继续阅读」按 OK，返回方向键翻页</span></div>
+            <div class="help-item"><span class="help-key">返回书架</span><span>在顶栏左上角选中「返回书架」按 OK</span></div>
+            <div class="help-item"><span class="help-key">弹窗</span><span>在目录 / 设置里用方向键选择、OK 确认，选右上角 ✕ 关闭</span></div>
+          </div>
+          <div class="help-note">支持导入 UTF-8 / GBK 编码 TXT 与标准 EPUB（含 EPUB 2 / 3 目录与插图）。书籍仅保存在本机浏览器，不上传网络。</div>
+          <div class="help-note free-help-note">
+            阅视界是完全免费的开源软件，不含广告、内购或会员，请勿从任何渠道付费购买。
+            最新安装包与源码：<a class="free-link" href="https://github.com/qazxsw143/yueshijie-yueduqi" target="_blank" rel="noopener">github.com/qazxsw143/yueshijie-yueduqi</a>。
+            使用中遇到问题或有建议，欢迎到仓库的 <a class="free-link" href="https://github.com/qazxsw143/yueshijie-yueduqi/issues" target="_blank" rel="noopener">Issues</a> 里提出。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 删除确认弹窗 ============ -->
+    <div class="dialog-wrap" id="confirm-dialog" aria-hidden="true" hidden>
+      <div class="dialog-scrim" id="confirm-scrim"></div>
+      <div class="dialog dialog-small" role="alertdialog" aria-modal="true">
+        <div class="confirm-body">
+          <h2 id="confirm-title">删除这本书？</h2>
+          <p id="confirm-text">删除后阅读进度与书签也会一并移除，此操作无法撤销。</p>
+        </div>
+        <div class="confirm-actions">
+          <button class="btn btn-text" id="btn-confirm-cancel" tabindex="0">取消</button>
+          <button class="btn btn-danger" id="btn-confirm-ok" tabindex="0">删除</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="drop-overlay" id="drop-overlay" hidden>
+      <div class="drop-inner">
+        <svg class="icon"><use href="#i-folder_open"/></svg>
+        <h2>松开鼠标即可导入</h2>
+        <p>支持 .txt 和 .epub 文件，可一次拖入多本</p>
+      </div>
+    </div>
+    <input type="file" id="file-input" accept=".txt,.epub,text/plain,application/epub+zip" multiple hidden>
+    <input type="file" id="bg-image-input" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png" hidden>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

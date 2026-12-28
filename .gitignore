@@ -1,0 +1,14 @@
+# 构建临时目录与签名密钥（含密码，切勿提交）
+build/
+*.jks
+*.keystore
+*.idsig
+base.apk
+aligned.apk
+
+# 编辑器 / 系统
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.log
