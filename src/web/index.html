@@ -220,6 +220,11 @@
           <button class="chip" data-jump="0.75" tabindex="0">75%</button>
           <button class="chip" data-jump="1" tabindex="0">结尾</button>
         </div>
+        <div class="toc-pager" id="toc-pager" hidden>
+          <button class="chip" id="btn-toc-prev" data-toc-page="-1" tabindex="0">上一页</button>
+          <span class="toc-page-info" id="toc-page-info"></span>
+          <button class="chip" id="btn-toc-next" data-toc-page="1" tabindex="0">下一页</button>
+        </div>
       </div>
     </aside>
 
@@ -413,6 +418,7 @@
                   <li><kbd>OK</kbd> 打开选中项；阅读时唤出工具栏并进入选择（翻页不会唤出）</li>
                   <li><kbd>方向键</kbd> 工具栏唤出后移动选按钮，<kbd>OK</kbd> 执行</li>
                   <li><kbd>OK</kbd> 选中设置滑块进入调节，<kbd>← →</kbd> 改数值，<kbd>OK</kbd> 完成</li>
+                  <li><kbd>目录</kbd> 每页显示 40 章，底部「上一页 / 下一页」翻页；搜索框输入章节号（如 <kbd>1088</kbd> 或「第1088章」）直达该章</li>
                   <li><kbd>继续阅读</kbd> 选底栏此按钮按 <kbd>OK</kbd> 返回翻页</li>
                   <li><kbd>返回书架</kbd> 选顶栏左上角按钮按 <kbd>OK</kbd> 返回</li>
                 </ul>

@@ -20,6 +20,10 @@ with zipfile.ZipFile(apk) as z:
     assert 'slider-tip' in html and 'slider-adjusting' in html and 'enterSliderAdjust' in html and 'applySliderValue' in html, 'missing slider remote adjust mode'
     assert 'dataset.sliderKey' in html and 'commitSliderValue' in html, 'slider adjust not wired to settings'
     assert 'showBars' not in html, 'toolbar can still be summoned without OK'
+    assert 'TOC_PAGE_SIZE = 40' in html and 'TOC_SEARCH_LIMIT = 60' in html, 'missing paged TOC'
+    assert 'toc-pager' in html and 'btn-toc-prev' in html and 'toc-page-info' in html, 'missing TOC pager controls'
+    assert 'tocQuery' in html and 'toc-target' in html, 'missing chapter-number jump'
+    assert 'offsetsCache' in html and "$$('.toc-item', $('toc-list'))" in html, 'missing progress cache / scoped chrome update'
     assert 'free-notice' in html and 'github.com/qazxsw143/yueshijie-yueduqi/issues' in html, 'missing free-software notice / issue link'
     css_block = re.sub(r'/\*.*?\*/', '', html[html.index('<style>'):html.index('</style>')], flags=re.S)
     assert 'inset: 0;' not in css_block and 'color-mix(' not in css_block and ':has(' not in css_block and 'aspect-ratio' not in css_block, 'old CSS incompatibilities present'

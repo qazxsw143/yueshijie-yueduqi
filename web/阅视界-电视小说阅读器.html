@@ -619,7 +619,12 @@ input[type="range"].slider-adjusting::-webkit-slider-thumb {
 .toc-empty { padding: 3rem 1rem; text-align: center; color: var(--fg-3); line-height: 1.9; font-size: .9rem; }
 .bookmark-item { align-items: flex-start; }
 .bookmark-snippet { font-size: .76rem; color: var(--fg-3); margin-top: .28rem; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.toc-limit { padding: .55rem .85rem; margin-bottom: .45rem; border-radius: .8rem; font-size: .78rem; line-height: 1.6; color: var(--fg-3); background: var(--bg-2); }
+.toc-item.toc-target { box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
 .drawer-foot { padding: 1rem 1.4rem 1.2rem; border-top: 1px solid var(--line); flex: none; }
+.toc-pager { display: flex; align-items: center; gap: .6rem; margin-top: .85rem; }
+.toc-pager .chip { min-height: 2.2rem; padding: 0 .85rem; font-size: .78rem; }
+.toc-page-info { flex: 1; text-align: center; font-size: .74rem; letter-spacing: .04em; color: var(--fg-3); font-variant-numeric: tabular-nums; }
 .drawer-foot-label { display: block; font-size: .68rem; font-weight: 700; letter-spacing: .18em; color: var(--fg-3); margin-bottom: .65rem; }
 .jump-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
 .jump-chips .chip { min-height: 2.25rem; padding: 0 .9rem; border-radius: 99px; font-size: .8rem; }
@@ -1006,6 +1011,11 @@ kbd {
           <button class="chip" data-jump="0.75" tabindex="0">75%</button>
           <button class="chip" data-jump="1" tabindex="0">结尾</button>
         </div>
+        <div class="toc-pager" id="toc-pager" hidden>
+          <button class="chip" id="btn-toc-prev" data-toc-page="-1" tabindex="0">上一页</button>
+          <span class="toc-page-info" id="toc-page-info"></span>
+          <button class="chip" id="btn-toc-next" data-toc-page="1" tabindex="0">下一页</button>
+        </div>
       </div>
     </aside>
 
@@ -1199,6 +1209,7 @@ kbd {
                   <li><kbd>OK</kbd> 打开选中项；阅读时唤出工具栏并进入选择（翻页不会唤出）</li>
                   <li><kbd>方向键</kbd> 工具栏唤出后移动选按钮，<kbd>OK</kbd> 执行</li>
                   <li><kbd>OK</kbd> 选中设置滑块进入调节，<kbd>← →</kbd> 改数值，<kbd>OK</kbd> 完成</li>
+                  <li><kbd>目录</kbd> 每页显示 40 章，底部「上一页 / 下一页」翻页；搜索框输入章节号（如 <kbd>1088</kbd> 或「第1088章」）直达该章</li>
                   <li><kbd>继续阅读</kbd> 选底栏此按钮按 <kbd>OK</kbd> 返回翻页</li>
                   <li><kbd>返回书架</kbd> 选顶栏左上角按钮按 <kbd>OK</kbd> 返回</li>
                 </ul>
@@ -1357,6 +1368,8 @@ kbd {
     uiTheme: 'dark',
     sortBy: 'recent',
     tocTab: 'chapters',
+    tocPage: 0,
+    tocPages: 1,
     activeDialog: null,
     confirmAction: null,
     toastTimer: null,
@@ -1530,8 +1543,11 @@ kbd {
   function chapterList(book) { return (book && (book.toc || book.chapters)) || []; }
   // 懒加载书按章节等权计算进度，避免逐章字数回填造成权重漂移
   function chapterWeight(book, c) { return book.lazy ? 1 : (c.chars || (c.html ? c.html.length : 0) || 1); }
+  let offsetsCache = null;
   function chapterOffsets(book) {
     const list = chapterList(book);
+    // 几千章的书每翻一页都要重算 offsets 会造成明显 GC 压力，按书对象 + 章节数缓存
+    if (offsetsCache && offsetsCache.book === book && offsetsCache.length === list.length) return offsetsCache.value;
     const total = list.reduce((s, c) => s + chapterWeight(book, c), 0) || 1;
     let acc = 0;
     const offsets = list.map((c) => {
@@ -1540,7 +1556,8 @@ kbd {
       acc += w;
       return { start, end: acc / total, chars: w };
     });
-    return { offsets, total };
+    offsetsCache = { book, length: list.length, value: { offsets, total } };
+    return offsetsCache.value;
   }
   function getProgress() {
     const b = state.book;
@@ -2434,7 +2451,7 @@ kbd {
       : `${state.pageIndex + 1} / ${state.totalPages}`;
     const isBm = (b.bookmarks || []).some((m) => m.chapter === state.chapterIndex && m.page === state.pageIndex);
     $('btn-toggle-bookmark').innerHTML = `<svg class="icon"><use href="#i-${isBm ? 'bookmark' : 'bookmark_border'}"/></svg>`;
-    $$('.toc-item').forEach((el) => {
+    $$('.toc-item', $('toc-list')).forEach((el) => {
       el.classList.toggle('active', Number(el.dataset.chapter) === state.chapterIndex);
     });
   }
@@ -2507,11 +2524,19 @@ kbd {
   }
 
   /* =========================================================
-     目录抽屉
+     目录抽屉 —— 分页渲染（几千章的书不能一次性建全部 DOM）
      ========================================================= */
+  const TOC_PAGE_SIZE = 40;
+  const TOC_SEARCH_LIMIT = 60;
+  function tocQuery() {
+    const raw = $('toc-search').value.trim();
+    const digits = raw.replace(/[第章节回\s、.．,，]/g, '');
+    return { q: raw.toLowerCase(), no: /^\d+$/.test(digits) ? Number(digits) : 0 };
+  }
   function renderToc() {
     const b = state.book;
     const list = $('toc-list');
+    const pager = $('toc-pager');
     if (!b) return;
     if (state.tocTab === 'bookmarks') {
       const bms = [...(b.bookmarks || [])].sort((a, c) => a.chapter - c.chapter || a.page - c.page);
@@ -2525,24 +2550,68 @@ kbd {
           <span class="toc-page">${m.page + 1} 页</span>
         </button>`).join('')
         : `<div class="toc-empty">还没有书签<br>阅读时按 <kbd>B</kbd> 或点击顶部书签按钮即可添加</div>`;
+      if (pager) pager.hidden = true;
       return;
     }
-    const q = $('toc-search').value.trim().toLowerCase();
-    const items = chapterList(b).map((c, i) => ({ c, i }))
-      .filter(({ c, i }) => !q || c.title.toLowerCase().includes(q) || String(i + 1) === q);
-    list.innerHTML = items.length ? items.map(({ c, i }) => `
-      <button class="toc-item ${i === state.chapterIndex ? 'active' : ''}" data-chapter="${i}" tabindex="0">
-        <span class="toc-index">${String(i + 1).padStart(2, '0')}</span>
+    const all = chapterList(b);
+    const { q, no } = tocQuery();
+    const exact = no >= 1 && no <= all.length ? no - 1 : -1;
+    let idxs = null, total = all.length, note = '', forcePage = -1;
+    if (exact >= 0) {
+      // 章节号直达：显示目标章所在的整页，不受搜索结果上限影响
+      forcePage = Math.floor(exact / TOC_PAGE_SIZE);
+      note = `已定位第 ${no} 章（共 ${all.length} 章）· 方向键选中后按 OK 打开`;
+    } else if (no > all.length) {
+      idxs = []; total = 0;
+      note = `全书共 ${all.length} 章，没有第 ${no} 章`;
+    } else if (q) {
+      idxs = [];
+      for (let i = 0; i < all.length; i++) if (all[i].title.toLowerCase().includes(q)) idxs.push(i);
+      total = idxs.length;
+      if (total > TOC_SEARCH_LIMIT) {
+        note = `共 ${total} 章匹配，仅显示前 ${TOC_SEARCH_LIMIT} 章；输入章节号可直达`;
+        idxs.length = TOC_SEARCH_LIMIT;
+        total = TOC_SEARCH_LIMIT;
+      }
+    }
+    const pages = Math.max(1, Math.ceil(total / TOC_PAGE_SIZE));
+    if (forcePage >= 0) state.tocPage = forcePage;
+    state.tocPage = clamp(state.tocPage, 0, pages - 1);
+    state.tocPages = pages;
+    const start = state.tocPage * TOC_PAGE_SIZE;
+    const end = Math.min(start + TOC_PAGE_SIZE, total);
+    const rows = [];
+    for (let i = start; i < end; i++) {
+      const ci = idxs ? idxs[i] : i;
+      const c = all[ci] || { title: '' };
+      rows.push(`<button class="toc-item ${ci === state.chapterIndex ? 'active' : ''} ${ci === exact ? 'toc-target' : ''}" data-chapter="${ci}" tabindex="0">
+        <span class="toc-index">${String(ci + 1).padStart(2, '0')}</span>
         <span class="toc-text">${esc(c.title)}</span>
-        ${i === state.chapterIndex ? '<span class="toc-page">阅读中</span>' : ''}
-      </button>`).join('')
-      : `<div class="toc-empty">没有找到包含「${esc(q)}」的章节</div>`;
-    const active = list.querySelector('.toc-item.active');
-    if (active && !q) setTimeout(() => active.scrollIntoView({ block: 'center' }), 60);
+        ${ci === state.chapterIndex ? '<span class="toc-page">阅读中</span>' : ''}
+      </button>`);
+    }
+    list.innerHTML = (note ? `<div class="toc-limit">${esc(note)}</div>` : '')
+      + (rows.length ? rows.join('') : `<div class="toc-empty">没有找到包含「${esc(q)}」的章节</div>`);
+    if (pager) {
+      pager.hidden = pages <= 1;
+      const info = $('toc-page-info');
+      if (info) info.textContent = `第 ${state.tocPage + 1} / ${pages} 页 · 共 ${total} 章`;
+      $('btn-toc-prev').hidden = state.tocPage <= 0;
+      $('btn-toc-next').hidden = state.tocPage >= pages - 1;
+    }
+    const jump = list.querySelector('.toc-item.toc-target');
+    if (jump) setTimeout(() => jump.scrollIntoView({ block: 'center' }), 60);
+    else {
+      const active = list.querySelector('.toc-item.active');
+      if (active && !q) setTimeout(() => active.scrollIntoView({ block: 'center' }), 60);
+    }
   }
   function openToc() {
     closeAllOverlays(false);
     state.activeDialog = 'toc';
+    $('toc-search').value = '';
+    $('btn-clear-search').hidden = true;
+    state.tocPage = Math.floor(state.chapterIndex / TOC_PAGE_SIZE);
     $('toc-drawer').classList.add('open');
     $('toc-drawer').setAttribute('aria-hidden', 'false');
     $('scrim').hidden = false;
@@ -3030,14 +3099,27 @@ kbd {
       state.tocTab = btn.dataset.tocTab;
       $$('[data-toc-tab]').forEach((b) => b.classList.toggle('active', b === btn));
       $('toc-search').hidden = state.tocTab !== 'chapters';
+      state.tocPage = 0;
       renderToc();
     }));
     $('toc-search').addEventListener('input', () => {
       $('btn-clear-search').hidden = !$('toc-search').value;
+      state.tocPage = 0;
       renderToc();
     });
     $('btn-clear-search').addEventListener('click', () => {
-      $('toc-search').value = ''; $('btn-clear-search').hidden = true; renderToc();
+      $('toc-search').value = ''; $('btn-clear-search').hidden = true;
+      state.tocPage = 0; renderToc();
+    });
+    $('toc-pager').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-toc-page]');
+      if (!btn) return;
+      // 翻页即退出「章节号直达」，否则页码会被搜索框里的数字重新拉回目标页
+      $('toc-search').value = ''; $('btn-clear-search').hidden = true;
+      state.tocPage = clamp(state.tocPage + Number(btn.dataset.tocPage), 0, state.tocPages - 1);
+      renderToc();
+      const first = $('toc-list').querySelector('.toc-item');
+      if (first) setFocus(first);
     });
     $('toc-list').addEventListener('click', (e) => {
       const chBtn = e.target.closest('[data-chapter]');
